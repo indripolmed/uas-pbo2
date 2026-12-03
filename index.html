@@ -193,7 +193,7 @@ textarea.jawab:focus{border-color:var(--ungu);outline:none;box-shadow:0 0 0 3px 
     </div>
   </div>
 </header>
-<div id="pitaPratinjau" class="pratinjau gutter" hidden>MODE PRATINJAU: jawaban tidak dikirim ke Google Sheet. Kode akses apa pun diterima.</div>
+<div id="pitaPratinjau" class="pratinjau gutter" hidden>MODE PRATINJAU: jawaban tidak dikirim ke Google Sheet.</div>
 
 <!-- ===================== LAYAR MASUK ===================== -->
 <main id="layarMasuk" class="layar gutter">
@@ -221,10 +221,6 @@ textarea.jawab:focus{border-color:var(--ungu);outline:none;box-shadow:0 0 0 3px 
             </select>
           </div>
         </div>
-        <div>
-          <label for="inKode">Kode akses ujian</label>
-          <input id="inKode" name="kode" required maxlength="20" placeholder="Diumumkan pengawas saat ujian dimulai" style="text-transform:uppercase">
-        </div>
         <label class="pakta" for="inPakta">
           <input type="checkbox" id="inPakta">
           <span>Saya mengerjakan ujian ini sendiri, tanpa catatan, tanpa bantuan orang lain, dan tanpa AI generatif. Saya memahami bahwa keluar dari halaman ujian tercatat dan dilaporkan kepada dosen.</span>
@@ -241,7 +237,7 @@ textarea.jawab:focus{border-color:var(--ungu);outline:none;box-shadow:0 0 0 3px 
       </div>
       <h2>Tata tertib</h2>
       <ol>
-        <li>Waktu berjalan sejak tombol <b>Mulai Ujian</b> ditekan dan tidak berhenti walau halaman dimuat ulang.</li>
+        <li>Ujian dibuka sesuai jadwal kuliah kelas masing-masing pada 7–11 Desember 2026. Waktu berjalan sejak tombol <b>Mulai Ujian</b> ditekan dan tidak berhenti walau halaman dimuat ulang.</li>
         <li>Teks soal tidak dapat disalin, dan jawaban esai tidak dapat ditempel. Ketik sendiri seluruh jawaban.</li>
         <li>Berpindah tab, meninggalkan jendela, atau keluar dari layar penuh dicatat sebagai pelanggaran.</li>
         <li>Jawaban tersimpan otomatis di perangkat ini. Bila koneksi terputus, lanjutkan dengan NIM yang sama.</li>
@@ -324,7 +320,7 @@ textarea.jawab:focus{border-color:var(--ungu);outline:none;box-shadow:0 0 0 3px 
    SCRIPT_URL : URL Web App Google Apps Script (berakhiran /exec).
                 Kosongkan untuk mode pratinjau tanpa server.        */
 const CONFIG = {
-  SCRIPT_URL: "",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxvE8jH5VQy58DtkoCbAc4E3mocFbEzk0ps1Wswqbg7Kd6Kfb5An88m-aOVIPT5AM97/exec",
   DURASI_MENIT: 60,
   KUNCI_PENYIMPANAN: "uas-pbo2-2026"
 };
@@ -693,7 +689,7 @@ $("inNim").addEventListener("input", e => e.target.value = e.target.value.replac
   if (st.terkirim){ S = st; tampilSelesai(); return; }
   $("inNama").value = st.nama; $("inNim").value = st.nim; $("inKelas").value = st.kelas;
   $("galatMasuk").textContent = "";
-  toast("Sesi ujian sebelumnya ditemukan. Masukkan kode akses untuk melanjutkan.");
+  toast("Sesi ujian sebelumnya ditemukan. Tekan Mulai Ujian untuk melanjutkan.");
 })();
 
 $("formMasuk").addEventListener("submit", async e => {
@@ -701,22 +697,20 @@ $("formMasuk").addEventListener("submit", async e => {
   const nama = $("inNama").value.trim().replace(/\s+/g, " ");
   const nim = $("inNim").value.trim();
   const kelas = $("inKelas").value;
-  const kode = $("inKode").value.trim().toUpperCase();
   const g = $("galatMasuk");
   if (nama.length < 3) return g.textContent = "Isi nama lengkap.";
   if (!/^\d{10}$/.test(nim)) return g.textContent = "NIM harus 10 digit angka.";
   if (!kelas) return g.textContent = "Pilih kelas.";
-  if (!kode) return g.textContent = "Isi kode akses dari pengawas.";
   if (!$("inPakta").checked) return g.textContent = "Centang pernyataan kejujuran untuk melanjutkan.";
   g.textContent = "";
   const btn = $("btnMulai"); btn.disabled = true; btn.textContent = "Memeriksa...";
   try {
-    const res = await api({ action: "mulai", nama, nim, kelas, kode, ua: navigator.userAgent });
+    const res = await api({ action: "mulai", nama, nim, kelas, ua: navigator.userAgent });
     if (!res.ok) throw new Error(res.pesan || "Tidak dapat memulai ujian.");
     selisihJam = res.sekarang - Date.now();
     const lama = bacaLokal(kunciStatus(nim));
     S = (lama && !lama.terkirim) ? lama : { nama, nim, kelas, pg: {}, esai: {}, ragu: {}, pelanggaran: [] };
-    Object.assign(S, { nama, nim, kelas, kode, mulai: res.mulai, batas: res.batas, terkirim: false });
+    Object.assign(S, { nama, nim, kelas, mulai: res.mulai, batas: res.batas, terkirim: false });
     simpanStatus(); simpanLokal(CONFIG.KUNCI_PENYIMPANAN + ":aktif", nim);
     masukLayarPenuh();
     mulaiUjian();
@@ -931,7 +925,7 @@ async function kirim(otomatis){
   const btn = $("btnYakin"); btn.disabled = true; btn.textContent = "Mengirim...";
   if (otomatis) $("lapisDialog").hidden = true;
   const muatan = {
-    action: "kirim", kode: S.kode, nama: S.nama, nim: S.nim, kelas: S.kelas,
+    action: "kirim", nama: S.nama, nim: S.nim, kelas: S.kelas,
     pg: S.pg, esai: S.esai, otomatis,
     pelanggaran: S.pelanggaran.length, logPelanggaran: S.pelanggaran.join("\n")
   };
@@ -945,7 +939,7 @@ async function kirim(otomatis){
       tampilSelesai();
       return;
     } catch (err){
-      const tolakTetap = /sudah mengirim|tidak terdaftar|kode akses/i.test(err.message);
+      const tolakTetap = /sudah mengirim|tidak terdaftar|terdaftar di kelas/i.test(err.message);
       $("galatKirim").textContent = err.message === "Failed to fetch" ? `Koneksi terputus. Mencoba lagi (${coba}/5)...` : err.message;
       if (tolakTetap) break;
       await new Promise(r => setTimeout(r, 2500 * coba));
