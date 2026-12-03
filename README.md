@@ -21,8 +21,8 @@ Halaman ujian daring untuk UAS Teori Pemrograman Berorientasi Objek II (PLMKB301
 ### 1. Siapkan Google Sheet
 1. Buat Google Sheet baru, misalnya `UAS PBO2 Sem A 2026`.
 2. Buka **Ekstensi → Apps Script**, hapus isi bawaan, tempel isi `Code.gs`.
-3. Ubah bagian `CONFIG`: `KODE_AKSES`, `BUKA`, dan `TUTUP` (zona waktu +07:00).
-4. Pilih fungsi `siapkanSheet` lalu **Jalankan**. Izinkan akses saat diminta. Sheet `Log Mulai` dan `Jawaban UAS` terbentuk.
+3. Pilih fungsi `siapkanSheet` lalu **Jalankan**. Izinkan akses saat diminta. Terbentuk sheet `Pengaturan`, `Daftar Peserta`, `Log Mulai`, dan `Jawaban UAS`.
+4. Periksa sheet `Pengaturan`: setiap kelas punya **kode akses sendiri** dan jendela waktu mulai (Buka–Tutup). Perubahan di sheet ini langsung berlaku tanpa penerapan ulang.
 5. **Terapkan → Penerapan baru → Aplikasi web**
    - Jalankan sebagai: **Saya**
    - Yang memiliki akses: **Siapa saja**
@@ -43,12 +43,13 @@ Selama `SCRIPT_URL` kosong, halaman berjalan dalam **mode pratinjau** (pita kuni
 3. Alamat ujian: `https://<akun>.github.io/uas-pbo2/`
 
 ### 4. Uji coba sebelum hari ujian
-Ubah sementara `BUKA` ke waktu sekarang, kerjakan satu kali memakai NIM uji, periksa baris di `Jawaban UAS`, lalu hapus baris uji pada kedua sheet dan kembalikan jadwal. Setiap perubahan `Code.gs` perlu **Terapkan → Kelola penerapan → Edit → Versi baru** agar berlaku.
+Ubah sementara kolom Buka–Tutup satu kelas di sheet `Pengaturan` agar mencakup waktu sekarang, kerjakan satu kali memakai NIM uji, periksa baris di `Jawaban UAS`, lalu hapus baris uji pada kedua sheet dan kembalikan jadwal. Setiap perubahan `Code.gs` perlu **Terapkan → Kelola penerapan → Edit → Versi baru** agar berlaku.
 
 ## Cara kerja singkat
 
 | Hal | Perilaku |
 |---|---|
+| Kode akses | Satu kode per kelas, hanya berlaku dalam jendela waktu kelas itu. NIM harus ada di `Daftar Peserta` dan cocok dengan kelasnya. |
 | Waktu | Batas waktu dicatat server saat peserta menekan Mulai. Memuat ulang halaman tidak mengembalikan waktu. |
 | Pengacakan | Urutan soal pilihan ganda dan urutan opsi diacak per NIM. |
 | Anti-salin | Seleksi teks, klik kanan, Ctrl+C/X/A/P/S/U, dan cetak dinonaktifkan pada soal. |
